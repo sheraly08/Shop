@@ -1,3 +1,5 @@
+from unicodedata import category
+
 from rest_framework import  serializers
 from .models import Category, Product, Review
 
@@ -61,4 +63,44 @@ class ProductReviewSerializer(serializers.ModelSerializer):
             total += review.stars
 
         return round(total / len(reviews), 1)
+
+
+class CategoryValidateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ["name"]
+
+    def validate_name(self, category):
+        value = category.strip()
+        if not value:
+            raise serializers.ValidationError("Поле не может быть пустым ")
+        return value
+
+
+
+class ProductValidateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ["title", "description", "price", "category"]
+
+
+
+
+    def validate_price(self, price):
+        if price <= 0:
+            raise serializers.ValidationError("Цена должна быть больше нуля")
+        return price
+
+
+
+
+class ReviewValidateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = ["text", "stars", "product"]
+
+
+
+
+
 

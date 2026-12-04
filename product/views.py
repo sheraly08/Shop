@@ -1,6 +1,9 @@
 from rest_framework.response import Response
 from .models import Category, Product, Review
-from .serializers import CategorySerializer, CategoryDetailSerializer, ProductSerializer, ProductDetailSerializer, ReviewSerializer, ReviewDetailSerializer, ProductReviewSerializer
+from .serializers import (CategorySerializer, CategoryDetailSerializer,
+                          ProductSerializer, ProductDetailSerializer, ReviewSerializer,
+                          ReviewDetailSerializer, ProductReviewSerializer, CategoryValidateSerializer,
+                          ProductValidateSerializer, ReviewValidateSerializer)
 from rest_framework import status
 from rest_framework.decorators import  api_view
 
@@ -13,9 +16,14 @@ def category_list_api_view(request):
         return Response(data=list_)
 
     else:
-        name = request.data.get("name")
+        serializer = CategoryValidateSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(status=status.HTTP_400_BAD_REQUEST, data=serializer.errors)
+
+        name = serializer.validated_data.get("name")
 
         category = Category.objects.create(name=name)
+
 
         return Response(status=status.HTTP_201_CREATED, data=CategoryDetailSerializer(category).data)
 
@@ -34,7 +42,11 @@ def category_detail_api_view(request, id):
         category.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
     else:
-        category.name = request.data.get('name')
+        serializer = CategoryValidateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        category.name = serializer.validated_data.get("name")
+
         category.save()
         return Response(status=status.HTTP_200_OK, data=CategoryDetailSerializer(category).data)
 
@@ -49,12 +61,17 @@ def product_list_api_view(request):
         return Response(data=list_)
 
     # POST
-    title = request.data.get('title')
-    description = request.data.get('description')
-    price = request.data.get('price')
-    category_id = request.data.get('category_id')
 
-    product = Product.objects.create(title=title, description=description, price=price, category_id=category_id)
+    serializer = ProductValidateSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(status=status.HTTP_400_BAD_REQUEST, data=serializer.errors)
+
+    title = serializer.validated_data.get("title")
+    description = serializer.validated_data.get("description")
+    price = serializer.validated_data.get("price")
+    category = serializer.validated_data.get("category")
+
+    product = Product.objects.create(title=title, description=description, price=price, category=category)
 
     return Response(data=ProductDetailSerializer(product).data, status=status.HTTP_201_CREATED)
 
@@ -75,11 +92,16 @@ def product_detail_api_view(request, id):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     else:
-        product.title = request.data.get('title')
-        product.description = request.data.get('description')
-        product.price = request.data.get('price')
-        product.category_id = request.data.get('category_id')
+        serializer = ProductValidateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        product.title = serializer.validated_data.get("title")
+        product.description = serializer.validated_data.get("description")
+        product.price = serializer.validated_data.get("price")
+        product.category = serializer.validated_data.get("category")
+
         product.save()
+
         return  Response(data=ProductDetailSerializer(product).data, status=status.HTTP_200_OK)
 
 
@@ -95,11 +117,17 @@ def review_list_api_view(request):
 
         return Response(data=list_)
 
-    text = request.data.get('text')
-    stars = request.data.get('stars')
-    product_id = request.data.get('product_id')
+    serializer = ReviewValidateSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(status=status.HTTP_400_BAD_REQUEST, data=serializer.errors)
 
-    review = Review.objects.create(text=text, stars=stars, product_id=product_id)
+    text = serializer.validated_data["text"]
+    stars = serializer.validated_data['stars']
+    product = serializer.validated_data['product']
+
+
+
+    review = Review.objects.create(text=text, stars=stars, product=product)
     return Response(data=ReviewDetailSerializer(review).data, status=status.HTTP_201_CREATED)
 
 @api_view(http_method_names=['GET', 'PUT', 'DELETE'])
@@ -117,10 +145,14 @@ def review_detail_api_view(request, id):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     else:
-        review.text = request.data.get('text')
-        review.stars = request.data.get('stars')
-        review.product_id = request.data.get('product_id')
+        serializer = ReviewValidateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        review.text = serializer.validated_data['text']
+        review.stars = serializer.validated_data['stars']
+        review.product = serializer.validated_data['product']
         review.save()
+
         return Response(data=ReviewDetailSerializer(review).data)
 
 @api_view(http_method_names=['GET'])
