@@ -125,8 +125,6 @@ def review_list_api_view(request):
     stars = serializer.validated_data['stars']
     product = serializer.validated_data['product']
 
-
-
     review = Review.objects.create(text=text, stars=stars, product=product)
     return Response(data=ReviewDetailSerializer(review).data, status=status.HTTP_201_CREATED)
 
