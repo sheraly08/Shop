@@ -68,7 +68,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
 class CategoryValidateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        fields = ["name"]
+        fields = ["id", "name"]
 
     def validate_name(self, category):
         value = category.strip()
@@ -81,7 +81,7 @@ class CategoryValidateSerializer(serializers.ModelSerializer):
 class ProductValidateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
-        fields = ["title", "description", "price", "category"]
+        fields = ["id", "title", "description", "price", "category"]
 
 
 
@@ -97,7 +97,7 @@ class ProductValidateSerializer(serializers.ModelSerializer):
 class ReviewValidateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = ["text", "stars", "product"]
+        fields = ["id", "text", "stars", "product"]
 
 
 
