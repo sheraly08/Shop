@@ -1,0 +1,30 @@
+version: "3"
+services:
+  shop_api:
+    build:
+      context: .
+    command: "python manage.py runserver 0.0.0.0:8000"
+    env_file:
+      - .env
+    ports:
+      - '8000:8000'
+  shop_api_postgres:
+    image: 'postgres:14'
+    env_file: .env
+
+    environment:
+      POSTGRES_DB: '${NAME_DB}'
+      POSTGRES_USER: '${USER_DB}'
+      POSTGRES_PASSWORD: '${PASSWORD_DB}'
+    volumes:
+      - 'data:/var/lib/postgresql/data'
+
+
+volumes:
+  data:
+
+
+
+
+
+  

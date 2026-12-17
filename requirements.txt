@@ -1,0 +1,12 @@
+asgiref==3.13.0
+Django==5.2.19
+django-stubs==6.1.2
+django-stubs-ext==6.1.2
+djangorestframework==3.18.3
+djangorestframework-stubs==3.18.2
+psycopg==3.3.10
+psycopg-binary==3.3.10
+python-dotenv==1.2.4
+sqlparse==0.6.1
+types-PyYAML==6.0.12.20261122
+typing_extensions==4.16.0
